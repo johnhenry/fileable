@@ -112,8 +112,11 @@ const template = (
 export default template;
 ```
 
+Save it as `template.tsx` and run (JSX needs `typescript` 5.x/6.x or
+`esbuild` installed in the project, see [CLI](#cli)):
+
 ```sh
-fileable build template.js
+fileable build template.tsx
 ```
 
 produces:
@@ -133,7 +136,7 @@ below. Every tree in this README reflects a real `fileable build` run
 
 ## The three primitives
 
-`Dir`/`File`/`Rm` are ordinary functions exported from `"fileable"` --
+`Dir`/`File`/`Rm` are ordinary functions exported from `"@johnhenry/fileable"` --
 `import { Dir, File, Rm } from "@johnhenry/fileable"` and use them as JSX components
 (`<File name="a.txt">...</File>`) or call them directly with no JSX at all
 (`File({ name: "a.txt" })`). The bare lowercase `<dir>`/`<file>`/`<rm>` tags
@@ -1037,7 +1040,7 @@ shells out and uses its stdout as file content -- everything else (`src`,
   pragma or `compilerOptions.jsxImportSource`.
 - The `FILE`/`FOLDER`/`CLEAR` yieldable directives are replaced by the
   `File`/`Dir`/`Rm` JSX components (`import { File, Dir, Rm } from
-  "fileable"`). `WARNING`/`ERROR` directives are replaced by a plain `throw`
+  "@johnhenry/fileable"`). `WARNING`/`ERROR` directives are replaced by a plain `throw`
   (fatal) or the `warn()` helper (non-fatal).
 
 ## Design background
@@ -1086,9 +1089,9 @@ shares its archive format with a third.
   a fileable build's output is an ordinary Sitefile input: a loose
   directory (`COPY ./generated/ /`) or an `encode="zip"` archive (`IMPORT gen
   FROM ./site.zip AS tree`, then `COPY gen:/ /`), both giving the same
-  output. No dependency in either direction. Sitefile's `AS tree` reads only
-  plain Web Bundles, so the gzip-wrapped `encode="wbn"` archive isn't a
-  Sitefile input yet (johnhenry/sitefile#141).
+  output. From `@johnhenry/sitefile` 0.0.4, `AS tree` also reads the
+  gzip-wrapped `encode="wbn"` archive (johnhenry/sitefile#141). No dependency
+  in either direction.
 
 `@johnhenry/hostable` (the third package in the lineage) never depends on
 fileable directly -- it mounts fileable content transitively, through

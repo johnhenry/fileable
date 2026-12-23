@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+**Fixes**
+- `eject` turned CRLF (and a lone CR) in inlined text into LF, so building
+  the ejected template did not give back the same bytes. CR is now escaped.
+- `eject` wrote a `name`, `src` or `symlink` containing `&` as a plain JSX
+  attribute, where an HTML entity such as `&amp;` is decoded: `a&amp;b.txt`
+  came back as `a&b.txt`. Such values are now written as `{"..."}`.
+
+**Dependencies**
+- #47: `minimatch` `^10.0.0` -> `^11.0.22` and `glob` `^13.0.6` -> `^15.0.10`,
+  clearing the `npm audit` findings for both. The same patterns matched the
+  same files in our comparison, but `glob` 15 can return them in a different
+  order, which shows in `glob()`/`useCollection()` results and in the entry
+  order of `<Dir from>`. fileable does not sort them; sort in the template if
+  order matters. `minimatch` 11 also changes matching in some edge cases.
+
 ## 0.2.1 (2026-11-10)
 
 **Fixes**
