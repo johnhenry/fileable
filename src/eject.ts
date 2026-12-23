@@ -88,7 +88,7 @@ export interface EjectOptions {
    * Required whenever that happens -- there's no silent default to fall
    * back to, matching this project's fail-loudly convention for every
    * other unspecified/ambiguous choice (reserved tags, invalid
-   * `onConflict`/`as`/`join`, ...).
+   * `onConflict`/`encode`/`join`, ...).
    */
   onAsk?: (file: EjectFileInfo) => Promise<"inline" | "ref">;
   /**
@@ -294,11 +294,18 @@ function printAttrs(props: Record<string, unknown>): string {
 }
 
 function printAttr(name: string, value: string): string {
-  if (/^[^"{}\n\\]*$/.test(value)) return `${name}="${value}"`;
+  // `&` is excluded too: a JSX attribute string decodes HTML entities, so
+  // `name="a&amp;b"` would come back as `a&b`.
+  if (/^[^"{}&\n\\]*$/.test(value)) return `${name}="${value}"`;
   return `${name}={${JSON.stringify(value)}}`;
 }
 
 function toTemplateLiteral(text: string): string {
-  const escaped = text.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
+  // A template literal turns a literal CR or CRLF into LF, so CR is escaped.
+  const escaped = text
+    .replace(/\\/g, "\\\\")
+    .replace(/`/g, "\\`")
+    .replace(/\$\{/g, "\\${")
+    .replace(/\r/g, "\\r");
   return `\`${escaped}\``;
 }

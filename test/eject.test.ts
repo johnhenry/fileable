@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { transformSync } from "esbuild";
+import { main } from "../bin/fileable.js";
 import { reflect } from "../src/eject.js";
 import { FileableError } from "../src/types.js";
 
@@ -267,5 +269,46 @@ test("outFile controls how relative src paths are computed", async () => {
     const nestedOutFile = join(root, "nested", "template.tsx");
     const source = await reflect(src, { outFile: nestedOutFile });
     assert.match(source, /<File name="logo\.png" src="\.\.\/src\/logo\.png" \/>/);
+  });
+});
+
+/** Compiles ejected source like a JSX compiler would, then builds it with the CLI. */
+async function buildEjected(source: string, dir: string): Promise<string> {
+  const { code } = transformSync(source, {
+    loader: "tsx",
+    jsx: "automatic",
+    jsxImportSource: "@johnhenry/fileable",
+    format: "esm",
+  });
+  const template = join(dir, "template.mjs");
+  const outDir = join(dir, "rebuilt");
+  await writeFile(template, code);
+  assert.equal(await main(["build", template, "--out-dir", outDir, "--cwd", dir, "--no-cache"]), 0);
+  return outDir;
+}
+
+test("ejected text keeps CRLF and lone CR line endings byte-for-byte", async () => {
+  await withTempDir(async (root) => {
+    const src = join(root, "src");
+    await mkdir(src, { recursive: true });
+    const text = "a\r\nb\rc\n\\r\r\n";
+    await writeFile(join(src, "dos.txt"), text);
+
+    const outDir = await buildEjected(await reflect(src), root);
+    assert.equal(await readFile(join(outDir, "src", "dos.txt"), "utf8"), text);
+  });
+});
+
+test("ejected names and src paths containing HTML entities are not decoded", async () => {
+  await withTempDir(async (root) => {
+    const src = join(root, "src");
+    await mkdir(join(src, "d&lt;d"), { recursive: true });
+    const png = await readFile(pngPath);
+    await writeFile(join(src, "a&amp;b.txt"), "text");
+    await writeFile(join(src, "d&lt;d", "x&amp;y.png"), png); // binary: referenced via src
+
+    const outDir = await buildEjected(await reflect(src), root);
+    assert.equal(await readFile(join(outDir, "src", "a&amp;b.txt"), "utf8"), "text");
+    assert.ok((await readFile(join(outDir, "src", "d&lt;d", "x&amp;y.png"))).equals(png));
   });
 });
