@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { glob, linkTo, useCollection, warn } from "../src/api.js";
+// The package entry, as consumers import it: it loads `glob` statically, so the
+// lazy require() in api.ts never meets a `glob` that is still loading (this is
+// the first test file the runner imports; glob 15 is require()d as ESM).
+import { glob, linkTo, useCollection, warn } from "../src/index.js";
 import { drainBuildContext } from "../src/context.js";
 import { isLinkRef } from "../src/types.js";
 import type { Descriptor } from "../src/types.js";

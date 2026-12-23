@@ -67,9 +67,9 @@
   "author": "John Henry",
   "dependencies": {
     "fflate": "^0.8.3",
-    "glob": "^13.0.6",
+    "glob": "^15.0.10",
     "marked": "^18.0.13",
-    "minimatch": "^10.0.0",
+    "minimatch": "^11.0.22",
     "node-html-parser": "^9.0.4",
     "wbn": "^0.0.9"
   },

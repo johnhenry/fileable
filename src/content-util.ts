@@ -24,7 +24,7 @@ import { FileableError } from "./types.js";
  * instead of throwing), which would let a typo'd base64 string produce
  * wrong-but-not-obviously-wrong content instead of a clear error, breaking
  * this project's established fail-loudly convention for every other
- * malformed/ambiguous input (invalid `onConflict`/`as`/`join`, a reserved
+ * malformed/ambiguous input (invalid `onConflict`/`encode`/`join`, a reserved
  * tag, ...). Whitespace/newlines are stripped first -- a common, expected
  * shape when a base64 blob is copy-pasted with line wrapping -- then what
  * remains must be validated strictly.
