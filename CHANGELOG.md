@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 (2026-12-23)
 
 **Fixes**
 - `eject` turned CRLF (and a lone CR) in inlined text into LF, so building
