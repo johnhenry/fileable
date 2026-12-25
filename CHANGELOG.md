@@ -16,6 +16,8 @@
   order, which shows in `glob()`/`useCollection()` results and in the entry
   order of `<Dir from>`. fileable does not sort them; sort in the template if
   order matters. `minimatch` 11 also changes matching in some edge cases.
+- `node-html-parser` `^9.0.4` -> `^9.0.23`, which moves to `css-select` 7 and
+  clears the `npm audit` findings for `domutils`, `css-what` and `css-select`.
 
 ## 0.2.1 (2026-11-10)
 
